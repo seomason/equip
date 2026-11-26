@@ -2,9 +2,10 @@ const SHEET_ID = "1kVhHgGniXLDvcvAbAK_XFrVWa_bQWg_NBSJd8tuzKdI";
 const MAIN_GID = "0";
 const DETAIL_GID = "39509448";
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxHBCS3-7XPLx3eIxfbdvalcWrxtCXSUm-2FGoeFXrQ75fWCUsrnYSAk4Kv3IACMpFE7w/exec?mode=dashboard";
+const EQUIPMENT_PAGE_URL = "https://script.google.com/macros/s/AKfycbz7dvT2ZBVZTHRvB3czQO4w9sIXMB7Vgkn6fplLqeY4BQxedp1FfwqdmhnGfTSOxGEjmg/exec";
 
 const REQUIRED_MAIN_COLUMNS = ["STATUS", "Location", "OWNER"];
-const OUT_DETAIL_COLUMNS = ["low power", "RF1", "RF2", "FW"];
+const OUT_DETAIL_COLUMNS = ["low power", "RF1", "RF2", "AVG1", "AVG2", "FW"];
 const IN_DETAIL_COLUMNS = ["FW"];
 const ARTIST_COLUMNS = ["artist", "ARTIST", "Artist", "아티스트", "가수"];
 const PLACE_COLUMNS = ["place", "PLACE", "Place", "장소", "공연장", "지역"];
@@ -73,6 +74,10 @@ const els = {
   fullscreenBtn: document.querySelector("#fullscreenBtn"),
   intervalSelect: document.querySelector("#intervalSelect"),
   notice: document.querySelector("#notice"),
+  equipmentDialog: document.querySelector("#equipmentDialog"),
+  equipmentFrame: document.querySelector("#equipmentFrame"),
+  dialogTitle: document.querySelector("#dialogTitle"),
+  dialogCloseBtn: document.querySelector("#dialogCloseBtn"),
 };
 
 function normalizeKey(value) {
@@ -332,6 +337,11 @@ function buildCards(mainRows, detailRows) {
     const equipmentId = pickEquipmentId(row, index);
     const detailColumns = isOut ? OUT_DETAIL_COLUMNS : IN_DETAIL_COLUMNS;
     const locationParts = getLocationParts(row, fields.Location);
+    const details = pickFields(detailRow, detailColumns);
+    if (isOut) {
+      details.AVG1 = details.AVG1 || pickValue(row, ["AVG1", "AVR1"]);
+      details.AVG2 = details.AVG2 || pickValue(row, ["AVG2", "AVR2"]);
+    }
 
     return {
       id: `${equipmentId}-${index}`,
@@ -342,7 +352,7 @@ function buildCards(mainRows, detailRows) {
       artist: locationParts.artist,
       place: locationParts.place,
       owner: fields.OWNER,
-      details: pickFields(detailRow, detailColumns),
+      details,
     };
   });
 }
@@ -455,13 +465,15 @@ function renderCards() {
 }
 
 function renderCard(card) {
+  const equipmentUrl = new URL(EQUIPMENT_PAGE_URL);
+  equipmentUrl.searchParams.set("id", card.title);
   const detailItems = Object.entries(card.details)
-    .filter(([, value]) => value)
-    .map(([label, value]) => `<span class="detail-chip"><b>${escapeHtml(label)}</b>${escapeHtml(value)}</span>`)
+    .filter(([label, value]) => value || (card.isOut && (label === "AVG1" || label === "AVG2")))
+    .map(([label, value]) => `<span class="detail-chip"><b>${escapeHtml(label)}</b>${escapeHtml(value || "-")}</span>`)
     .join("");
 
   return `
-    <article class="equipment-card ${statusClass(card.status)}">
+    <a class="equipment-card ${statusClass(card.status)}" href="${escapeHtml(equipmentUrl.toString())}" aria-label="${escapeHtml(card.title)} 장비 이력 보기" title="${escapeHtml(card.title)} 장비 이력 보기">
       <div class="card-head">
         <h3>${escapeHtml(card.title)}</h3>
         <span class="status-pill">${escapeHtml(displayStatus(card.status))}</span>
@@ -478,7 +490,7 @@ function renderCard(card) {
         <div><dt>OWNER</dt><dd>${escapeHtml(card.owner || "-")}</dd></div>
       </dl>
       <div class="detail-list">${detailItems || `<span class="detail-chip muted">FW -</span>`}</div>
-    </article>
+    </a>
   `;
 }
 
@@ -592,6 +604,21 @@ els.statusFilters.addEventListener("click", (event) => {
   state.filteredStatus = button.dataset.status;
   renderFilters();
   renderCards();
+});
+els.cardGrid.addEventListener("click", (event) => {
+  const card = event.target.closest("a.equipment-card");
+  if (!card) return;
+  event.preventDefault();
+  els.dialogTitle.textContent = `${card.querySelector("h3").textContent} 장비 이력`;
+  els.equipmentFrame.src = card.href;
+  els.equipmentDialog.showModal();
+});
+els.dialogCloseBtn.addEventListener("click", () => els.equipmentDialog.close());
+els.equipmentDialog.addEventListener("click", (event) => {
+  if (event.target === els.equipmentDialog) els.equipmentDialog.close();
+});
+els.equipmentDialog.addEventListener("close", () => {
+  els.equipmentFrame.src = "about:blank";
 });
 els.fullscreenBtn.addEventListener("click", () => {
   if (document.fullscreenElement) {
