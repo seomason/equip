@@ -263,6 +263,7 @@ h1 {
 }
 
 .equipment-card {
+  display: block;
   position: relative;
   min-height: 158px;
   padding: 12px;
@@ -270,7 +271,72 @@ h1 {
   border-radius: 2px;
   background: #dfe5e7;
   color: #132026;
+  text-decoration: none;
   box-shadow: inset 0 0 0 1px rgba(16, 20, 22, 0.18);
+}
+
+.equipment-card:hover,
+.equipment-card:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.equipment-dialog {
+  width: min(900px, calc(100vw - 32px));
+  height: min(900px, calc(100dvh - 32px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #56636a;
+  border-radius: 8px;
+  background: #f5f7f8;
+  color: #14222a;
+  box-shadow: 0 20px 70px #0009;
+}
+
+.equipment-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.equipment-dialog::backdrop {
+  background: #000b;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-bottom: 1px solid #d3dce1;
+}
+
+.dialog-header h2 {
+  min-width: 0;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.dialog-close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: #e1e7eb;
+  color: #14222a;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.equipment-dialog iframe {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border: 0;
+  background: #fff;
 }
 
 .equipment-card.status-out {
