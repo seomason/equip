@@ -62,6 +62,14 @@
       <section id="cardGrid" class="card-grid" aria-label="장비 카드"></section>
     </main>
 
+    <dialog id="equipmentDialog" class="equipment-dialog" aria-labelledby="dialogTitle">
+      <div class="dialog-header">
+        <h2 id="dialogTitle">장비 이력</h2>
+        <button id="dialogCloseBtn" class="dialog-close" type="button" aria-label="닫기" title="닫기">×</button>
+      </div>
+      <iframe id="equipmentFrame" title="장비 관리 및 이전 이력" src="about:blank"></iframe>
+    </dialog>
+
     <script src="app.js"></script>
   </body>
 </html>
